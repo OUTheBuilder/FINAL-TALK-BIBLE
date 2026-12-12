@@ -44,9 +44,14 @@ private fun TalkativeBibleScreen() {
     val context = LocalContext.current
     var isSpeaking by remember { mutableStateOf(false) }
 
-    val samplePassage = remember {
-        "In the beginning God created the heavens and the earth. " +
-            "And God said, Let there be light, and there was light."
+    val passageTitle = remember { "Genesis 1:1–3" }
+    val passageText = remember {
+        "God began creating the heavens and the earth, calling light into being across the darkness."
+    }
+
+    val bookmarkStore = remember(context) { BookmarkStore(context) }
+    var isBookmarked by remember(passageTitle) {
+        mutableStateOf(bookmarkStore.isBookmarked(passageTitle))
     }
 
     val ttsReader = remember(context) {
@@ -73,15 +78,26 @@ private fun TalkativeBibleScreen() {
             style = MaterialTheme.typography.headlineMedium
         )
         Text(
-            text = samplePassage,
+            text = passageTitle,
+            style = MaterialTheme.typography.titleMedium
+        )
+        Text(
+            text = passageText,
             style = MaterialTheme.typography.bodyLarge
         )
+        if (isBookmarked) {
+            Text(
+                text = "Saved in bookmarks",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Button(
-                onClick = { ttsReader.speak(samplePassage) },
+                onClick = { ttsReader.speak("$passageTitle. $passageText") },
                 modifier = Modifier.weight(1f)
             ) {
                 Text(if (isSpeaking) "Reading..." else "Read Aloud")
@@ -92,6 +108,12 @@ private fun TalkativeBibleScreen() {
             ) {
                 Text("Stop")
             }
+        }
+        OutlinedButton(
+            onClick = { isBookmarked = bookmarkStore.toggleBookmark(passageTitle) },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(if (isBookmarked) "Bookmarked" else "Bookmark Passage")
         }
     }
 }
